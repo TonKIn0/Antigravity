@@ -515,8 +515,8 @@ body {
 
 /* KFA Result */
 .kfa-result {
-    margin-top: 25px;
-    padding-top: 20px;
+    margin-top: 2rem;
+    padding-top: 2rem;
     border-top: 1px solid var(--glass-border);
     text-align: center;
 }
@@ -525,10 +525,23 @@ body {
     display: none;
 }
 
+.result-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.result-item {
+    flex: 1;
+    min-width: 150px;
+}
+
 .kfa-value {
-    font-size: 3rem;
-    font-weight: 800;
-    margin: 10px 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0.5rem 0;
     background: var(--secondary-gradient);
     -webkit-background-clip: text;
     background-clip: text;

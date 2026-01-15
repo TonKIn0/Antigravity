@@ -388,7 +388,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const height = parseFloat(document.getElementById('kfa-height').value);
         const hip = isMale ? 0 : parseFloat(document.getElementById('kfa-hip').value);
 
-        if (!waist || !neck || !height || (!isMale && !hip)) {
+        const weight = parseFloat(document.getElementById('kfa-weight').value);
+        const age = parseFloat(document.getElementById('kfa-age').value);
+
+        if (!waist || !neck || !height || !weight || !age || (!isMale && !hip)) {
             alert("Bitte alle Felder ausfüllen.");
             return;
         }
@@ -409,21 +412,51 @@ document.addEventListener('DOMContentLoaded', () => {
         kfaValueDisplay.textContent = isNaN(kfa) ? "--" : kfa;
         kfaResult.classList.remove('hidden');
 
+        // BMI Calculation
+        let bmi = weight / ((height / 100) * (height / 100));
+        bmi = Math.round(bmi * 10) / 10;
+        document.getElementById('bmi-value-display').textContent = isNaN(bmi) ? "--" : bmi;
+
+        // KFA Category
         let category = "";
         if (isMale) {
-            if (kfa < 6) category = "Essential Fat";
-            else if (kfa < 14) category = "Athletes";
+            if (kfa < 6) category = "Essentiell";
+            else if (kfa < 14) category = "Athleten";
             else if (kfa < 18) category = "Fitness";
-            else if (kfa < 25) category = "Average";
-            else category = "Obese";
+            else if (kfa < 25) category = "Durchschnitt";
+            else category = "Adipositas";
         } else {
-            if (kfa < 14) category = "Essential Fat";
-            else if (kfa < 21) category = "Athletes";
+            if (kfa < 14) category = "Essentiell";
+            else if (kfa < 21) category = "Athleten";
             else if (kfa < 25) category = "Fitness";
-            else if (kfa < 32) category = "Average";
-            else category = "Obese";
+            else if (kfa < 32) category = "Durchschnitt";
+            else category = "Adipositas";
         }
         kfaCategory.textContent = category;
+
+        // BMI Category (Age Adjusted - NRC Table approximate)
+        const getBmiCategory = (bmi, age) => {
+            // Basic ranges
+            let minNormal, maxNormal;
+
+            if (age < 19) { minNormal = 18.5; maxNormal = 25; } // Simplified for youth
+            else if (age <= 24) { minNormal = 19; maxNormal = 24; }
+            else if (age <= 34) { minNormal = 20; maxNormal = 25; }
+            else if (age <= 44) { minNormal = 21; maxNormal = 26; }
+            else if (age <= 54) { minNormal = 22; maxNormal = 27; }
+            else if (age <= 64) { minNormal = 23; maxNormal = 28; }
+            else { minNormal = 24; maxNormal = 29; } // 65+
+
+            if (bmi < minNormal) return "Untergewicht";
+            if (bmi >= minNormal && bmi <= maxNormal) return "Normalgewicht";
+            if (bmi > maxNormal && bmi <= 30) return "Übergewicht";
+            if (bmi > 30 && bmi <= 35) return "Adipositas I";
+            if (bmi > 35 && bmi <= 40) return "Adipositas II";
+            return "Adipositas III";
+        };
+
+        const bmiCat = getBmiCategory(bmi, age);
+        document.getElementById('bmi-category').textContent = bmiCat;
     });
 
     // --- Modal Logic ---
